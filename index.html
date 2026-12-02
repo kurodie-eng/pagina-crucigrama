@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crucigrama Interactivo: CMMI en Sistemas de Información</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-content">
+        <span class="badge">Actividad de Retroalimentación</span>
+        <h1>Crucigrama Interactivo: CMMI</h1>
+        <p class="subtitle">Refuerza los conceptos clave sobre madurez, capacidad y calidad en los Sistemas de Información.</p>
+      </div>
+      <div class="progress-card" aria-live="polite">
+        <div class="progress-info">
+          <span class="progress-label">Progreso</span>
+          <span id="progress-text" class="progress-count">0 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="board-section" aria-label="Tablero del crucigrama">
+        <div class="active-clue-banner" id="active-clue-banner">
+          <span class="clue-tag" id="active-clue-tag">Selecciona una casilla</span>
+          <p class="clue-text" id="active-clue-text">Haz clic en cualquier casilla blanca o en una pista para comenzar.</p>
+        </div>
+
+        <div class="board-wrapper">
+          <div id="crossword-grid" class="crossword-grid" role="grid" aria-label="Cuadrícula del crucigrama"></div>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" id="btn-verify" class="btn btn-primary">Verificar respuestas</button>
+          <button type="button" id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+        </div>
+
+        <div id="feedback-toast" class="feedback-toast hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="clues-section" aria-label="Pistas del crucigrama">
+        <div class="clues-group">
+          <h2>Horizontales</h2>
+          <ul id="clues-across" class="clues-list"></ul>
+        </div>
+        <div class="clues-group">
+          <h2>Verticales</h2>
+          <ul id="clues-down" class="clues-list"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <canvas id="confetti-canvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
+
+    <div id="mambo-container" class="mambo-container hidden" title="¡Haz clic en Mambo!">
+      <img id="mambo-img" src="src/img/mambo.png" alt="Mambo giratoria" class="mambo-img">
+    </div>
+
+    <div id="explosion-overlay" class="explosion-overlay hidden" aria-hidden="true">
+      <video id="explosion-video" src="src/video/House%20Explosion%20Meme.mp4" playsinline></video>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
