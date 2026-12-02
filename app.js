@@ -86,6 +86,7 @@ const COLS = 9;
 
 let gridData = [];
 let activeWord = null;
+let lastHighlightedWordId = null;
 let focusedCell = { row: null, col: null };
 let solvedWords = new Set();
 
@@ -351,11 +352,17 @@ function updateHighlights() {
     const clueEl = document.getElementById(`clue-${activeWord.id}`);
     if (clueEl) {
       clueEl.classList.add('active');
-      clueEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const isStackedLayout = window.matchMedia('(max-width: 900px)').matches;
+      if (!isStackedLayout && lastHighlightedWordId !== activeWord.id) {
+        clueEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
+    lastHighlightedWordId = activeWord.id;
     const dirLabel = activeWord.direction === 'across' ? 'Horizontal' : 'Vertical';
     activeClueTagEl.textContent = `${activeWord.number}. ${dirLabel} (${activeWord.answer.length} letras)`;
     activeClueTextEl.textContent = activeWord.clue;
+  } else {
+    lastHighlightedWordId = null;
   }
 }
 
