@@ -93,6 +93,15 @@ let solvedWords = new Set();
 let mamboClicks = 0;
 let mamboAppeared = false;
 let verifyMissCount = 0;
+let keyBuffer = '';
+let activeEasterEggs = new Set();
+let chadcenteActive = false;
+
+const EASTER_EGGS = [
+  { code: 'burritofresita', elId: 'ee-burrito' },
+  { code: 'docenteburro', elId: 'ee-docente' },
+  { code: 'enanoa', elId: 'ee-enano' }
+];
 
 const gridEl = document.getElementById('crossword-grid');
 const btnVerifyEl = document.getElementById('btn-verify');
@@ -106,8 +115,12 @@ const feedbackToastEl = document.getElementById('feedback-toast');
 const confettiCanvasEl = document.getElementById('confetti-canvas');
 const mamboContainerEl = document.getElementById('mambo-container');
 const mamboImgEl = document.getElementById('mambo-img');
+const mamboGiantEl = document.getElementById('mambo-giant');
+const floatingContainerEl = document.getElementById('floating-easter-eggs');
 const explosionOverlayEl = document.getElementById('explosion-overlay');
 const explosionVideoEl = document.getElementById('explosion-video');
+const chadcenteOverlayEl = document.getElementById('chadcente-overlay');
+const chadcenteVideoEl = document.getElementById('chadcente-video');
 
 function init() {
   buildGridData();
@@ -123,6 +136,8 @@ function init() {
     explosionVideoEl.currentTime = 0;
     resetGame();
   });
+
+  window.addEventListener('keydown', handleGlobalEasterEggInput);
 
   // Seleccionar la primera palabra por defecto
   selectWord(WORDS[0]);
@@ -505,12 +520,99 @@ function resetGame() {
   document.querySelectorAll('.clue-explanation').forEach((el) => el.classList.add('hidden'));
   feedbackToastEl.classList.add('hidden');
   mamboContainerEl.classList.add('hidden');
+  mamboGiantEl.classList.add('hidden');
+  floatingContainerEl.classList.remove('ee-converge');
+  EASTER_EGGS.forEach(({ elId }) => {
+    document.getElementById(elId).classList.add('hidden');
+  });
+  activeEasterEggs.clear();
+  keyBuffer = '';
+  chadcenteActive = false;
   mamboClicks = 0;
   mamboAppeared = false;
   verifyMissCount = 0;
   btnVerifyEl.textContent = 'Verificar respuestas';
   updateProgress();
   selectWord(WORDS[0]);
+}
+
+function handleGlobalEasterEggInput(e) {
+  if (chadcenteActive || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!/^[a-zA-Z]$/.test(e.key)) return;
+
+  keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-30);
+
+  EASTER_EGGS.forEach(({ code, elId }) => {
+    if (keyBuffer.endsWith(code) && !activeEasterEggs.has(code)) {
+      activeEasterEggs.add(code);
+      document.getElementById(elId).classList.remove('hidden');
+      keyBuffer = '';
+
+      if (activeEasterEggs.size === EASTER_EGGS.length) {
+        triggerChadcenteSequence();
+      }
+    }
+  });
+}
+
+function triggerChadcenteSequence() {
+  chadcenteActive = true;
+
+  // Esperar 1 segundo tras aparecer la tercera imagen antes de girar en el centro
+  setTimeout(() => {
+    floatingContainerEl.classList.add('ee-converge');
+
+    // Girar en el centro brevemente y pasar al video chadcente
+    setTimeout(() => {
+      chadcenteOverlayEl.classList.remove('hidden');
+      chadcenteVideoEl.currentTime = 0;
+      chadcenteVideoEl.play().catch(() => {});
+
+      setTimeout(() => {
+        mamboGiantEl.classList.remove('hidden');
+        playSaturatedMamboSfx();
+
+        setTimeout(() => {
+          chadcenteVideoEl.pause();
+          chadcenteVideoEl.currentTime = 0;
+          chadcenteOverlayEl.classList.add('hidden');
+          mamboGiantEl.classList.add('hidden');
+          resetGame();
+        }, 2200);
+      }, 7000);
+    }, 1400);
+  }, 1000);
+}
+
+function playSaturatedMamboSfx() {
+  try {
+    const audio = new Audio('src/sfx/Mambo.m4a');
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const source = ctx.createMediaElementSource(audio);
+
+    const shaper = ctx.createWaveShaper();
+    const nSamples = 44100;
+    const curve = new Float32Array(nSamples);
+    const amount = 80;
+    for (let i = 0; i < nSamples; i++) {
+      const x = (i * 2) / nSamples - 1;
+      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    }
+    shaper.curve = curve;
+    shaper.oversample = '4x';
+
+    const gain = ctx.createGain();
+    gain.gain.value = 3.5;
+
+    source.connect(shaper);
+    shaper.connect(gain);
+    gain.connect(ctx.destination);
+
+    audio.play().catch(() => {});
+  } catch {
+    playMamboSfx();
+  }
 }
 
 function showMambo() {
