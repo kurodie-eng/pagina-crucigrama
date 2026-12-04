@@ -12,7 +12,7 @@
   --error: #dc2626;
   --error-bg: #fee2e2;
   --border: #cbd5e1;
-  --cell-size: 38px;
+  --cell-size: 34px;
   --radius: 12px;
   --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
 }
@@ -455,6 +455,6 @@ body {
   }
 
   :root {
-    --cell-size: 32px;
+    --cell-size: 26px;
   }
 }

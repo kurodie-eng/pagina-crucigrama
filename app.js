@@ -5,7 +5,7 @@ const WORDS = [
     direction: 'down',
     answer: 'SCAMPI',
     row: 0,
-    col: 6,
+    col: 9,
     clue: 'Método oficial de evaluación (Clases A, B y C) para determinar el nivel de madurez o capacidad.',
     explanation: 'SCAMPI (Standard CMMI Appraisal Method for Process Improvement) evalúa el grado de implementación de las prácticas.'
   },
@@ -13,76 +13,76 @@ const WORDS = [
     id: 2,
     number: 2,
     direction: 'down',
-    answer: 'OPTIMIZADO',
-    row: 0,
-    col: 8,
-    clue: 'Nivel de madurez 5, enfocado en la mejora continua proactiva y prevención de defectos.',
-    explanation: 'El Nivel 5 (Optimizado) emplea datos cuantitativos y análisis de causa raíz para prevenir defectos.'
+    answer: 'ISACA',
+    row: 1,
+    col: 11,
+    clue: 'Organización que administra el modelo CMMI desde su versión v2.0 (2018).',
+    explanation: 'Bajo ISACA, CMMI v2.0 y v3.0 reforzaron la orientación al rendimiento empresarial, agilidad y valor de negocio.'
   },
   {
     id: 3,
     number: 3,
-    direction: 'across',
-    answer: 'ISACA',
-    row: 1,
-    col: 3,
-    clue: 'Organización que administra el modelo CMMI desde su versión v2.0 (2018).',
-    explanation: 'Bajo ISACA, CMMI v2.0 y v3.0 reforzaron la orientación al rendimiento empresarial, agilidad y valor de negocio.'
+    direction: 'down',
+    answer: 'OPTIMIZADO',
+    row: 4,
+    col: 6,
+    clue: 'Nivel de madurez 5, enfocado en la mejora continua proactiva y prevención de defectos.',
+    explanation: 'El Nivel 5 (Optimizado) emplea datos cuantitativos y análisis de causa raíz para prevenir defectos.'
   },
   {
     id: 4,
     number: 4,
     direction: 'across',
-    answer: 'CMMI',
-    row: 3,
-    col: 5,
-    clue: 'Marco de referencia de buenas prácticas para evaluar y mejorar procesos de desarrollo, entrega y mantenimiento.',
-    explanation: 'CMMI (Capability Maturity Model Integration) define qué capacidades y prácticas deben estar presentes para un desempeño superior.'
+    answer: 'CAPACIDAD',
+    row: 5,
+    col: 4,
+    clue: 'Representación de CMMI que evalúa el desempeño de áreas de práctica específicas de forma individual.',
+    explanation: 'La representación por capacidad permite enfocar esfuerzos en las áreas que más lo requieren sin esperar a un nivel global.'
   },
   {
     id: 5,
     number: 5,
-    direction: 'down',
-    answer: 'INICIAL',
-    row: 5,
-    col: 0,
-    clue: 'Nivel de madurez 1, caracterizado por procesos ad hoc, informales y reactivos.',
-    explanation: 'En el Nivel 1 (Inicial), el desempeño depende de esfuerzos heroicos individuales y la improvisación.'
+    direction: 'across',
+    answer: 'DEFINIDO',
+    row: 7,
+    col: 3,
+    clue: 'Nivel de madurez 3, donde la organización cuenta con procesos estándar documentados y adaptables (tailoring).',
+    explanation: 'En el Nivel 3 (Definido) se gana consistencia transversal y reutilización de activos de proceso en toda la organización.'
   },
   {
     id: 6,
     number: 6,
-    direction: 'across',
-    answer: 'MADUREZ',
-    row: 6,
-    col: 2,
-    clue: 'Representación de CMMI (niveles 1 a 5) que evalúa a la organización de forma integral mediante un nivel global.',
-    explanation: 'La representación por madurez indica qué tan maduros y predecibles son los procesos de la organización en conjunto.'
+    direction: 'down',
+    answer: 'CMMI',
+    row: 9,
+    col: 0,
+    clue: 'Marco de referencia de buenas prácticas para evaluar y mejorar procesos de desarrollo, entrega y mantenimiento.',
+    explanation: 'CMMI (Capability Maturity Model Integration) define qué capacidades y prácticas deben estar presentes para un desempeño superior.'
   },
   {
     id: 7,
     number: 7,
     direction: 'across',
-    answer: 'CAPACIDAD',
-    row: 8,
-    col: 0,
-    clue: 'Representación de CMMI que evalúa el desempeño de áreas de práctica específicas de forma individual.',
-    explanation: 'La representación por capacidad permite enfocar esfuerzos en las áreas que más lo requieren sin esperar a un nivel global.'
+    answer: 'INICIAL',
+    row: 9,
+    col: 6,
+    clue: 'Nivel de madurez 1, caracterizado por procesos ad hoc, informales y reactivos.',
+    explanation: 'En el Nivel 1 (Inicial), el desempeño depende de esfuerzos heroicos individuales y la improvisación.'
   },
   {
     id: 8,
     number: 8,
     direction: 'across',
-    answer: 'DEFINIDO',
-    row: 9,
-    col: 1,
-    clue: 'Nivel de madurez 3, donde la organización cuenta con procesos estándar documentados y adaptables (tailoring).',
-    explanation: 'En el Nivel 3 (Definido) se gana consistencia transversal y reutilización de activos de proceso en toda la organización.'
+    answer: 'MADUREZ',
+    row: 10,
+    col: 0,
+    clue: 'Representación de CMMI (niveles 1 a 5) que evalúa a la organización de forma integral mediante un nivel global.',
+    explanation: 'La representación por madurez indica qué tan maduros y predecibles son los procesos de la organización en conjunto.'
   }
 ];
 
-const ROWS = 12;
-const COLS = 9;
+const ROWS = 14;
+const COLS = 13;
 
 let gridData = [];
 let activeWord = null;
@@ -91,8 +91,11 @@ let focusedCell = { row: null, col: null };
 let solvedWords = new Set();
 
 let mamboClicks = 0;
+let mamboAppeared = false;
+let verifyMissCount = 0;
 
 const gridEl = document.getElementById('crossword-grid');
+const btnVerifyEl = document.getElementById('btn-verify');
 const cluesAcrossEl = document.getElementById('clues-across');
 const cluesDownEl = document.getElementById('clues-down');
 const activeClueTagEl = document.getElementById('active-clue-tag');
@@ -112,7 +115,7 @@ function init() {
   renderClues();
   updateProgress();
 
-  document.getElementById('btn-verify').addEventListener('click', verifyAll);
+  btnVerifyEl.addEventListener('click', verifyAll);
   document.getElementById('btn-reset').addEventListener('click', resetGame);
   mamboContainerEl.addEventListener('click', handleMamboClick);
   explosionVideoEl.addEventListener('ended', () => {
@@ -366,7 +369,40 @@ function updateHighlights() {
   }
 }
 
+function checkMamboEasterEgg() {
+  const filled = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = gridData[r][c];
+      if (cell.inputEl && cell.inputEl.value) {
+        filled.push({ r, c, letter: cell.inputEl.value.toUpperCase() });
+      }
+    }
+  }
+
+  if (filled.length !== 5) return false;
+  if (filled.map((item) => item.letter).join('') !== 'MAMBO') return false;
+
+  const isHorizontal = filled.every(
+    (item, idx) => item.r === filled[0].r && item.c === filled[0].c + idx
+  );
+  const isVertical = filled.every(
+    (item, idx) => item.c === filled[0].c && item.r === filled[0].r + idx
+  );
+
+  return isHorizontal || isVertical;
+}
+
 function verifyAll() {
+  if (!mamboAppeared && checkMamboEasterEgg()) {
+    mamboAppeared = true;
+    verifyMissCount = 0;
+    btnVerifyEl.textContent = 'Verificar respuestas';
+    showToast('¡Mambo invocada!', 'success');
+    showMambo();
+    return;
+  }
+
   let newlySolved = 0;
   let hasErrors = false;
 
@@ -404,8 +440,16 @@ function verifyAll() {
   if (solvedWords.size === WORDS.length) {
     showToast('¡Excelente! Completaste todas las palabras correctamente.', 'success');
     launchConfetti();
-    if (Math.random() < 0.4) {
-      showMambo();
+    if (!mamboAppeared) {
+      if (Math.random() < 0.5) {
+        mamboAppeared = true;
+        verifyMissCount = 0;
+        btnVerifyEl.textContent = 'Verificar respuestas';
+        showMambo();
+      } else {
+        verifyMissCount++;
+        btnVerifyEl.textContent = 'Verificar respuestas...' + '?'.repeat(verifyMissCount);
+      }
     }
   } else if (hasErrors) {
     showToast('Algunas letras marcadas en rojo no coinciden. ¡Inténtalo de nuevo!', 'error');
@@ -462,6 +506,9 @@ function resetGame() {
   feedbackToastEl.classList.add('hidden');
   mamboContainerEl.classList.add('hidden');
   mamboClicks = 0;
+  mamboAppeared = false;
+  verifyMissCount = 0;
+  btnVerifyEl.textContent = 'Verificar respuestas';
   updateProgress();
   selectWord(WORDS[0]);
 }
@@ -507,7 +554,7 @@ function launchConfetti() {
   confettiCanvasEl.height = window.innerHeight;
 
   const colors = ['#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
-  const pieces = Array.from({ length: 140 }, () => ({
+  const pieces = Array.from({ length: 280 }, () => ({
     x: Math.random() * confettiCanvasEl.width,
     y: Math.random() * -confettiCanvasEl.height,
     w: Math.random() * 10 + 6,
