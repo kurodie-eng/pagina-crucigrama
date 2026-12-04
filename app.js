@@ -138,6 +138,7 @@ function init() {
   });
 
   window.addEventListener('keydown', handleGlobalEasterEggInput);
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Seleccionar la primera palabra por defecto
   selectWord(WORDS[0]);
